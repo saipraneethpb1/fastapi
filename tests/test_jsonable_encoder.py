@@ -239,6 +239,17 @@ def test_custom_encoders():
     assert encoded_instance2["dt_field"] == instance["dt_field"].isoformat()
 
 
+def test_encode_enum_with_datetime_value():
+    class Event(Enum):
+        launch = datetime(2024, 1, 2, tzinfo=UTC)
+
+    assert jsonable_encoder(Event.launch) == "2024-01-02T00:00:00+00:00"
+    assert (
+        jsonable_encoder(Event.launch, custom_encoder={datetime: datetime.toordinal})
+        == Event.launch.value.toordinal()
+    )
+
+
 def test_custom_enum_encoders():
     def custom_enum_encoder(v: Enum):
         return v.value.lower()
